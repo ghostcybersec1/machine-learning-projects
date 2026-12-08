@@ -35,6 +35,10 @@ docker build -t telco-churn .
 docker run --rm -p 8000:8000 telco-churn
 ```
 
+## GitHub CI/CD
+
+The workflow in the root of the `machine-learning-projects` repository runs API tests and a Docker container smoke test for this folder. On pushes to `main`, it publishes the tested image as `ghcr.io/ghostcybersec1/telco-fastapi:latest` and with the commit SHA as a tag. The workflow file must be at the repository root for GitHub Actions to discover it.
+
 ## Additional checks
 
 ```bash
