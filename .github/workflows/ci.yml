@@ -52,8 +52,22 @@ jobs:
       - name: Smoke test container
         run: |
           docker run --rm -d --name telco-check -p 127.0.0.1:18080:8000 telco-fastapi:ci
-          trap 'docker stop telco-check' EXIT
-          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:18080/
+          trap 'docker logs telco-check; docker stop telco-check' EXIT
+          ready=0
+          for attempt in {1..60}; do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:18080/; then
+              ready=1
+              break
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' telco-check)" != 'true' ]; then
+              exit 1
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            exit 1
+          fi
+          curl --fail --silent --show-error http://127.0.0.1:18080/
           curl --fail --silent --show-error http://127.0.0.1:18080/ui/ -o /dev/null
           curl --fail --silent --show-error -X POST http://127.0.0.1:18080/predict \
             -H 'Content-Type: application/json' \
