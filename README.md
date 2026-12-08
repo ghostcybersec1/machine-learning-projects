@@ -13,3 +13,11 @@ git clone --recurse-submodules https://github.com/ghostcybersec1/machine-learnin
 ```
 
 Add future projects as sibling submodules with their own README, dependencies, and workflows.
+
+After pushing changes from `TelcomCustomerChurn/`, update this portfolio's pointer to that commit:
+
+```bash
+git add TelcomCustomerChurn
+git commit -m "Update TelcomCustomerChurn"
+git push
+```
