@@ -1,9 +1,15 @@
 # Machine Learning Projects
 
-Projects in this repository live in their own folders.
+Projects in this portfolio live in their own GitHub repositories. Each project appears here as a Git submodule, so its code and CI/CD stay together.
 
 | Project | Description |
 | --- | --- |
-| [TelcomCustomerChurn](TelcomCustomerChurn/README.md) | XGBoost churn prediction with MLflow, FastAPI, Gradio, and Docker |
+| [TelcomCustomerChurn](https://github.com/ghostcybersec1/TelcomCustomerChurn) | XGBoost churn prediction with MLflow, FastAPI, Gradio, and Docker |
 
-Add future projects as sibling folders with their own README and dependency files.
+Clone the portfolio and its projects with:
+
+```bash
+git clone --recurse-submodules https://github.com/ghostcybersec1/machine-learning-projects.git
+```
+
+Add future projects as sibling submodules with their own README, dependencies, and workflows.
