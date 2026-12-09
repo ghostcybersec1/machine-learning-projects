@@ -1,3 +1,5 @@
+# GitHub Actions runs the repository-root copy of this workflow. Keep it
+# identical to the copy inside TelcomCustomerChurn.
 name: Telco churn CI/CD
 
 on:
@@ -23,6 +25,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Check workflow copies match
+        run: cmp ../.github/workflows/ci.yml .github/workflows/ci.yml
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'

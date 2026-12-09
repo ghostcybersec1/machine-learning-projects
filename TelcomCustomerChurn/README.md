@@ -37,7 +37,12 @@ docker run --rm -p 8000:8000 telco-churn
 
 ## GitHub CI/CD
 
-The workflow file is kept with this project at `.github/workflows/ci.yml`. GitHub Actions does not discover workflows inside a project folder of the `machine-learning-projects` repository, so pushes do not run CI/CD or publish new Docker images. The previously published image remains at `ghcr.io/ghostcybersec1/telco-fastapi:latest`.
+The project keeps its workflow file at `.github/workflows/ci.yml`. An identical copy at the `machine-learning-projects` repository root activates GitHub Actions, and CI checks that the copies match. On pushes to `main`, it runs API tests, builds and smoke tests the Docker image, then publishes it as `ghcr.io/ghostcybersec1/telco-fastapi:latest` and with the commit SHA as a tag.
+
+```bash
+docker pull ghcr.io/ghostcybersec1/telco-fastapi:latest
+docker run --rm -p 8000:8000 ghcr.io/ghostcybersec1/telco-fastapi:latest
+```
 
 ## Additional checks
 
