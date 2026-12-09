@@ -1,5 +1,3 @@
-# GitHub Actions runs the repository-root copy of this workflow. Keep it
-# identical to the copy inside TelcomCustomerChurn.
 name: Telco churn CI/CD
 
 on:
@@ -14,27 +12,7 @@ on:
       - '.github/workflows/ci.yml'
 
 jobs:
-  telco-api:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    defaults:
-      run:
-        working-directory: TelcomCustomerChurn
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Check workflow copies match
-        run: cmp ../.github/workflows/ci.yml .github/workflows/ci.yml
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.11'
-      - run: python -m pip install -r requirements-serving.txt pytest==8.3.2 'httpx>=0.27,<1'
-      - run: python -m pytest -q scripts/test_fastapi.py
-
-  telco-image:
-    needs: telco-api
+  telco:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -43,53 +21,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: docker/setup-buildx-action@v4
-      - name: Build container
-        uses: docker/build-push-action@v7
+      - name: Run Telco project CI/CD
+        uses: ./TelcomCustomerChurn/.github/workflows/ci
         with:
-          context: ./TelcomCustomerChurn
-          file: ./TelcomCustomerChurn/Dockerfile
-          load: true
-          tags: telco-fastapi:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-      - name: Smoke test container
-        run: |
-          docker run --rm -d --name telco-check -p 127.0.0.1:18080:8000 telco-fastapi:ci
-          trap 'docker logs telco-check; docker stop telco-check' EXIT
-          ready=0
-          for attempt in {1..60}; do
-            if curl --fail --silent --output /dev/null http://127.0.0.1:18080/; then
-              ready=1
-              break
-            fi
-            if [ "$(docker inspect -f '{{.State.Running}}' telco-check)" != 'true' ]; then
-              exit 1
-            fi
-            sleep 2
-          done
-          if [ "$ready" -ne 1 ]; then
-            exit 1
-          fi
-          curl --fail --silent --show-error http://127.0.0.1:18080/
-          curl --fail --silent --show-error http://127.0.0.1:18080/ui/ -o /dev/null
-          curl --fail --silent --show-error -X POST http://127.0.0.1:18080/predict \
-            -H 'Content-Type: application/json' \
-            -d '{"gender":"Male","SeniorCitizen":0,"Partner":"Yes","Dependents":"No","tenure":5,"PhoneService":"Yes","MultipleLines":"No","InternetService":"Fiber optic","OnlineSecurity":"No","OnlineBackup":"Yes","DeviceProtection":"No","TechSupport":"No","StreamingTV":"Yes","StreamingMovies":"Yes","Contract":"Month-to-month","PaperlessBilling":"Yes","PaymentMethod":"Electronic check","MonthlyCharges":70.35,"TotalCharges":350.75}' \
-            | python -c 'import json,sys; result=json.load(sys.stdin); assert 0 <= result["probability"] <= 1'
-      - name: Log in to GitHub Container Registry
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Publish tested image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/telco-fastapi
-        run: |
-          docker tag telco-fastapi:ci "$IMAGE:${GITHUB_SHA}"
-          docker tag telco-fastapi:ci "$IMAGE:latest"
-          docker push "$IMAGE:${GITHUB_SHA}"
-          docker push "$IMAGE:latest"
+          registry-token: ${{ secrets.GITHUB_TOKEN }}
