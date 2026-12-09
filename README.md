@@ -8,4 +8,4 @@ Projects in this repository live in their own folders.
 
 Add future projects as sibling folders with their own README and dependency files.
 
-GitHub Actions entrypoints live in the repository-root `.github/workflows/` directory. Each project's CI/CD steps can live inside that project's folder; the Telco entrypoint calls its local action.
+Project-specific CI/CD files live inside their project folders. Automatic GitHub Actions runs are currently disabled because this repository has no root `.github/workflows/` entrypoint.

@@ -37,7 +37,7 @@ docker run --rm -p 8000:8000 telco-churn
 
 ## GitHub CI/CD
 
-The project's CI/CD steps live in `.github/workflows/ci/action.yml` inside `TelcomCustomerChurn`. GitHub requires a small workflow at the `machine-learning-projects` repository root to start Actions; that workflow calls the project's action. On pushes to `main`, it runs API tests, builds and smoke tests the Docker image, then publishes it as `ghcr.io/ghostcybersec1/telco-fastapi:latest` and with the commit SHA as a tag.
+The project's CI/CD steps are kept in `.github/workflows/ci/action.yml` inside `TelcomCustomerChurn`. GitHub Actions does not run them automatically because the `machine-learning-projects` repository has no root workflow. The image previously published by CI remains at `ghcr.io/ghostcybersec1/telco-fastapi:latest`; pushes will not update it.
 
 ```bash
 docker pull ghcr.io/ghostcybersec1/telco-fastapi:latest
